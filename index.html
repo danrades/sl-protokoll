@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Schulleitungssitzung – Protokoll</title>
 <style>
-:root{--c:#1f4e79;--bg:#f4f6f9}
+:root{--c:#b71c1c;--orange:#ef6c00;--yellow:#fbc02d;--bg:#fff8e1;--pale:#fff3e0}
 *{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:#222}
 header{background:var(--c);color:#fff;padding:14px 24px}
 header h1{margin:0 0 10px;font-size:1.3rem}
@@ -19,15 +19,15 @@ header h1{margin:0 0 10px;font-size:1.3rem}
 .people input[type=text]{padding:5px 8px;border:0;border-radius:4px;width:220px;font:inherit;color:#222}
 nav{display:flex;align-items:stretch;background:#fff;box-shadow:0 1px 4px #0002;position:sticky;top:0;z-index:5;overflow-x:auto}
 nav button.s{flex:1;min-width:110px;border:0;background:none;padding:12px 6px;cursor:pointer;font-size:.85rem;border-bottom:4px solid #ddd;color:#666}
-nav button.s.done{border-color:#7ab97a}
-nav button.s.active{border-color:var(--c);color:var(--c);font-weight:700;background:#eaf1f8}
+nav button.s.done{border-color:var(--yellow)}
+nav button.s.active{border-color:var(--orange);color:var(--c);font-weight:700;background:var(--pale)}
 nav .n{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%;background:#ccc;color:#fff;margin-right:6px;font-size:.8rem}
-nav button.s.active .n{background:var(--c)}nav button.s.done .n{background:#4a9a4a}
-nav button.exp{margin:6px 8px;padding:0 14px;border:0;border-radius:6px;background:#2e8b2e;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap}
+nav button.s.active .n{background:var(--orange)}nav button.s.done .n{background:var(--yellow);color:#333}
+nav button.exp{margin:6px 8px;padding:0 14px;border:0;border-radius:6px;background:var(--orange);color:#fff;font-weight:600;cursor:pointer;white-space:nowrap}
 nav button.exp:disabled{background:#ccc;color:#888;cursor:not-allowed}
 main{max-width:900px;margin:20px auto;padding:0 16px}
 .card{background:#fff;border-radius:8px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px #0002}
-.card.info{border-left:5px solid #e6a100}
+.card.info{border-left:5px solid var(--yellow)}
 .hint{color:#555;font-style:italic;margin-bottom:14px}
 main input[type=text],textarea,main input[type=date],main select{padding:8px;border:1px solid #bbb;border-radius:4px;font:inherit}
 main input[type=text],textarea,main input[type=date]{width:100%}
@@ -45,10 +45,10 @@ table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px so
 </style></head><body>
 <style>
 body.locked>header,body.locked>nav,body.locked>main{display:none}
-#gate{position:fixed;inset:0;background:#1f4e79;display:flex;align-items:center;justify-content:center;z-index:99}
+#gate{position:fixed;inset:0;background:var(--c);display:flex;align-items:center;justify-content:center;z-index:99}
 #gate form{background:#fff;padding:28px;border-radius:10px;text-align:center;font-family:Segoe UI,Arial,sans-serif}
 #gate input{padding:9px;font:inherit;border:1px solid #bbb;border-radius:4px;margin:10px 0;width:220px}
-#gate button{background:#1f4e79;color:#fff;border:0;padding:9px 18px;border-radius:4px;cursor:pointer}
+#gate button{background:var(--c);color:#fff;border:0;padding:9px 18px;border-radius:4px;cursor:pointer}
 #gate p{color:#b33;margin:6px 0 0;min-height:1.2em}
 </style>
 <div id="gate"><form id="gateForm"><h2>Schulleitungsprotokoll</h2>
@@ -120,7 +120,7 @@ const SEC=[
 {id:'kern',t:'Schwerpunktthemen',h:'Strategische Themen der Schule: Beschlüsse, Verantwortliche, Fristen.'},
 {id:'feuer',t:'Feuerwehrthemen',h:'Akute, kurzfristig zu lösende Probleme.'},
 {id:'indiv',t:'Bilateraler Austausch',h:'Persönliche Anliegen. Vertrauliche Inhalte ggf. nur stichwortartig festhalten.'},
-{id:'quartal',t:'Quartalsplan und Ausblick',h:'Termine der nächsten zwei Wochen (automatisch aus dem Kalender) und weitere Termine.',cal:true},
+{id:'quartal',t:'Quartalsplan und Ausblick',h:'Termine der nächsten zwei Schulwochen (automatisch aus dem Kalender) und weitere Termine.',cal:true},
 {id:'info',t:'Information an das Kollegium',h:'Hier erscheinen alle Themen mit gesetztem Haken „Information an das Kollegium“. Titel und Text lassen sich hier getrennt vom Originalthema bearbeiten.',info:true},
 {id:'next',t:'Themen für die nächste Sitzung',h:'Was soll in der nächsten Sitzung besprochen werden?',plain:true}];
 const INFOSRC=SEC.filter(s=>!s.info&&!s.plain);
@@ -149,10 +149,15 @@ function toggleGuest(on){S.meta.guestOn=on;save();$('guest').style.display=on?'i
 function stamp(id){const n=new Date();const v=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
  $(id).value=v;S.meta[id]=v;save()}
 const fmt=d=>new Date(d+'T00:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
+const isSchoolHoliday=e=>/(?:ferien|feiertag|ferientag|schulfrei|unterrichtsfrei)/i.test(e.title)&&!/schultag|schulbeginn/i.test(e.title);
+const schoolHolidays=()=>new Set(ICS.filter(isSchoolHoliday).map(e=>e.date));
+const calendarRange=()=>{const base=new Date((S.meta.mDate||iso(new Date()))+'T00:00');const from=new Date(base);from.setDate(from.getDate()-7);
+ const holidays=schoolHolidays();const to=new Date(base);let remaining=15;
+ while(remaining>0){if(to.getDay()!=0&&to.getDay()!=6&&!holidays.has(iso(to)))remaining--;if(remaining>0)to.setDate(to.getDate()+1)}
+ return{from,to}};
 function upcoming(){
- const base=new Date((S.meta.mDate||iso(new Date()))+'T00:00');
- const end=new Date(base);end.setDate(end.getDate()+14);
- return [...S.events,...ICS].filter(e=>{const d=new Date(e.date+'T00:00');return d>=base&&d<=end})
+ const{from,to}=calendarRange();
+ return [...S.events,...ICS].filter(e=>{const d=new Date(e.date+'T00:00');return d>=from&&d<=to})
   .sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));}
 const infoItems=()=>INFOSRC.flatMap(s=>S.data[s.id].map((t,i)=>({sec:s,i,t})).filter(x=>x.t.info));
 const iTitle=t=>t.infoEdited?t.infoTitle:t.title;
@@ -168,7 +173,8 @@ function render(){
  const s=SEC[S.step];if(!S.visited.includes(S.step)){S.visited.push(S.step);save()}
  let h=`<h2>${S.step+1}. ${s.t}</h2><p class="hint">${s.h}</p>`;
  if(s.cal){const u=upcoming();
-  h+=`<div class="card"><h3>Nächste zwei Wochen ab ${fmt(S.meta.mDate)}</h3>`+(u.length?`<table>${u.map(e=>`<tr class="${e.date==S.meta.mDate?'today':''}"><td>${fmt(e.date)}</td><td>${e.time?e.time+' Uhr – ':''}${esc(e.title)}</td><td>${e.id?`<button class="x" onclick="delEv('${e.id}')">✕</button>`:'📅'}</td></tr>`).join('')}</table>`:'<p>Keine Termine im Zeitraum.</p>')+
+  const{from,to}=calendarRange();
+  h+=`<div class="card"><h3>Kalendertermine für 15 Schultage vom ${fmt(iso(from))} bis ${fmt(iso(to))}</h3>`+(u.length?`<table>${u.map(e=>`<tr class="${e.date==S.meta.mDate?'today':''}"><td>${fmt(e.date)}</td><td>${e.time?e.time+' Uhr – ':''}${esc(e.title)}</td><td>${e.id?`<button class="x" onclick="delEv('${e.id}')">✕</button>`:'📅'}</td></tr>`).join('')}</table>`:'<p>Keine Termine im Zeitraum.</p>')+
   `<p class="hint">Kalender: ${esc(icsInfo)}</p><div class="row"><button class="b sec" onclick="loadIcs()">🔄 Kalender neu laden</button><input type="file" accept=".ics" onchange="upFile(this)"></div>
   <h4>Eigenen Termin ergänzen</h4><div class="row"><input type="date" id="evD"><input type="text" id="evT" placeholder="Termin"><button class="b" onclick="addEv()">+</button></div></div>`;}
  if(s.info){const it=infoItems();
