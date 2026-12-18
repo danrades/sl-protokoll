@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Schulleitungssitzung – Protokoll</title>
 <style>
-:root{--c:#b71c1c;--orange:#ef6c00;--yellow:#fbc02d;--bg:#fff8e1;--pale:#fff3e0}
+:root{--c:#e65100;--orange:#f57c00;--yellow:#fbc02d;--bg:#fff8e1;--pale:#fff3cd}
 *{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:#222}
 header{background:var(--c);color:#fff;padding:14px 24px}
 header h1{margin:0 0 10px;font-size:1.3rem}
@@ -20,7 +20,7 @@ header h1{margin:0 0 10px;font-size:1.3rem}
 nav{display:flex;align-items:stretch;background:#fff;box-shadow:0 1px 4px #0002;position:sticky;top:0;z-index:5;overflow-x:auto}
 nav button.s{flex:1;min-width:110px;border:0;background:none;padding:12px 6px;cursor:pointer;font-size:.85rem;border-bottom:4px solid #ddd;color:#666}
 nav button.s.done{border-color:var(--yellow)}
-nav button.s.active{border-color:var(--orange);color:var(--c);font-weight:700;background:var(--pale)}
+nav button.s.active{border-color:var(--yellow);color:var(--c);font-weight:700;background:var(--pale)}
 nav .n{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%;background:#ccc;color:#fff;margin-right:6px;font-size:.8rem}
 nav button.s.active .n{background:var(--orange)}nav button.s.done .n{background:var(--yellow);color:#333}
 nav button.exp{margin:6px 8px;padding:0 14px;border:0;border-radius:6px;background:var(--orange);color:#fff;font-weight:600;cursor:pointer;white-space:nowrap}
@@ -68,6 +68,7 @@ else{document.getElementById('gateErr').textContent='Falsches Passwort.';documen
 </script>
 <header><h1>Schulleitungssitzung – Protokoll</h1>
 <div class="meta">
+<label>Moderator<br><select id="mModerator"></select></label>
 <label>Datum<br><input type="date" id="mDate"></label>
 <label>Beginn<br><span class="t"><input type="time" id="mTime"><button type="button" onclick="stamp('mTime')" title="Aktuelle Uhrzeit als Beginn">▶ Jetzt</button></span></label>
 <label>Ende<br><span class="t"><input type="time" id="mEnd"><button type="button" onclick="stamp('mEnd')" title="Aktuelle Uhrzeit als Ende">■ Jetzt</button></span></label>
@@ -135,8 +136,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 if(!S.meta.mDate)S.meta.mDate=iso(new Date());
 if(S.meta.mTime===undefined)S.meta.mTime='12:00';
-$('mWriter').innerHTML='<option value="">– wählen –</option>'+INIT.map(n=>`<option>${n}</option>`).join('');
-['mDate','mTime','mEnd','mPlace','mWriter'].forEach(i=>{
+$('mModerator').innerHTML=$('mWriter').innerHTML='<option value="">– wählen –</option>'+INIT.map(n=>`<option>${n}</option>`).join('');
+['mModerator','mDate','mTime','mEnd','mPlace','mWriter'].forEach(i=>{
  $(i).value=S.meta[i]||'';$(i).oninput=e=>{S.meta[i]=e.target.value;save()}});
 function renderPeople(){
  $('people').innerHTML=INIT.map(n=>`<label class="chip"><input type="checkbox" value="${n}" ${S.meta.people.includes(n)?'checked':''} onchange="togglePerson('${n}',this.checked)">${n}</label>`).join('')+
@@ -172,6 +173,11 @@ function go(i){S.step=i;save();render()}
 function render(){
  const s=SEC[S.step];if(!S.visited.includes(S.step)){S.visited.push(S.step);save()}
  let h=`<h2>${S.step+1}. ${s.t}</h2><p class="hint">${s.h}</p>`;
+ if(s.id==='next')h+=`<div class="card"><div class="row">
+ <label>Nächstes Protokoll<br><select onchange="S.meta.nextWriter=this.value;save()"><option value="">– wählen –</option>${INIT.map(n=>`<option${S.meta.nextWriter===n?' selected':''}>${n}</option>`).join('')}</select></label>
+ <label>Nächster Moderator<br><select onchange="S.meta.nextModerator=this.value;save()"><option value="">– wählen –</option>${INIT.map(n=>`<option${S.meta.nextModerator===n?' selected':''}>${n}</option>`).join('')}</select></label>
+ <label>Nächster Zeitwächter<br><select onchange="S.meta.nextTimekeeper=this.value;save()"><option value="">– wählen –</option>${INIT.map(n=>`<option${S.meta.nextTimekeeper===n?' selected':''}>${n}</option>`).join('')}</select></label>
+ </div></div>`;
  if(s.cal){const u=upcoming();
   const{from,to}=calendarRange();
   h+=`<div class="card"><h3>Kalendertermine für 15 Schultage vom ${fmt(iso(from))} bis ${fmt(iso(to))}</h3>`+(u.length?`<table>${u.map(e=>`<tr class="${e.date==S.meta.mDate?'today':''}"><td>${fmt(e.date)}</td><td>${e.time?e.time+' Uhr – ':''}${esc(e.title)}</td><td>${e.id?`<button class="x" onclick="delEv('${e.id}')">✕</button>`:'📅'}</td></tr>`).join('')}</table>`:'<p>Keine Termine im Zeitraum.</p>')+
@@ -221,12 +227,13 @@ function exportDocx(){
  b+=para('Zeit: '+zeit+(zeit?' Uhr':''));
  const ab=INIT.filter(n=>!S.meta.people.includes(n));
  const gast=S.meta.guestOn&&(S.meta.guest||'').trim()?'Gast: '+S.meta.guest.trim():'';
- b+=para('Ort: '+(S.meta.mPlace||''))+para('Anwesend: '+[S.meta.people.join(', '),gast].filter(Boolean).join(' | '))+para('Abwesend: '+ab.join(', '))+para('Protokoll: '+(S.meta.mWriter||''));
+ b+=para('Moderator: '+(S.meta.mModerator||''))+para('Ort: '+(S.meta.mPlace||''))+para('Anwesend: '+[S.meta.people.join(', '),gast].filter(Boolean).join(' | '))+para('Abwesend: '+ab.join(', '))+para('Protokoll: '+(S.meta.mWriter||''));
  SEC.forEach((s,n)=>{b+=para(`${n+1}. ${s.t}`,'Heading1');
   if(s.info){const it=infoItems();
    if(it.length)it.forEach(x=>{b+=para(iTitle(x.t)||'(ohne Titel)','Heading2');(iText(x.t)||'').split('\n').forEach(l=>b+=para(l))});else b+=para('–');return}
   if(s.cal){b+=para('Termine der nächsten zwei Wochen','Heading2');const u=upcoming();
    if(u.length)u.forEach(e=>b+=para('• '+fmt(e.date)+(e.time?', '+e.time+' Uhr':'')+' – '+e.title));else b+=para('Keine Termine im Zeitraum.')}
+   if(s.id==='next')b+=para('Nächstes Protokoll: '+(S.meta.nextWriter||''))+para('Nächster Moderator: '+(S.meta.nextModerator||''))+para('Nächster Zeitwächter: '+(S.meta.nextTimekeeper||''));
   S.data[s.id].forEach(t=>{b+=para((t.title||'(ohne Titel)')+(t.init?' (Initiator: '+t.init+')':''),'Heading2');(t.text||'').split('\n').forEach(l=>b+=para(l))});
   if(!S.data[s.id].length&&!s.cal)b+=para('–')});
  const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
