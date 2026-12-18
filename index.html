@@ -143,8 +143,8 @@ $('mModerator').innerHTML=$('mTimekeeper').innerHTML=$('mWriter').innerHTML='<op
 function renderPeople(){
  $('people').innerHTML=INIT.map(n=>`<label class="chip"><input type="checkbox" value="${n}" ${S.meta.people.includes(n)?'checked':''} onchange="togglePerson('${n}',this.checked)">${n}</label>`).join('')+
  `<button type="button" onclick="allPeople(true)">Alle</button><button type="button" onclick="allPeople(false)">Keine</button>`+
- `<label class="chip"><input type="checkbox" ${S.meta.guestOn?'checked':''} onchange="toggleGuest(this.checked)">Gastperson:</label>`+
- `<input type="text" id="guest" placeholder="Name(n) der Gastperson" value="${esc(S.meta.guest||'')}" style="display:${S.meta.guestOn?'inline-block':'none'}" oninput="S.meta.guest=this.value;save()">`}
+ `<label class="chip"><input type="checkbox" ${S.meta.guestOn?'checked':''} onchange="toggleGuest(this.checked)">Gast:</label>`+
+ `<input type="text" id="guest" placeholder="Name(n) des Gastes" value="${esc(S.meta.guest||'')}" style="display:${S.meta.guestOn?'inline-block':'none'}" oninput="S.meta.guest=this.value;save()">`}
 function togglePerson(n,on){const p=new Set(S.meta.people);on?p.add(n):p.delete(n);S.meta.people=INIT.filter(x=>p.has(x));save()}
 function allPeople(on){S.meta.people=on?[...INIT]:[];save();renderPeople()}
 function toggleGuest(on){S.meta.guestOn=on;save();$('guest').style.display=on?'inline-block':'none';if(on)$('guest').focus()}
@@ -227,7 +227,7 @@ function exportDocx(){
  b+=para('Datum: '+(S.meta.mDate?fmt(S.meta.mDate):''));
  b+=para('Zeit: '+zeit+(zeit?' Uhr':''));
  const ab=INIT.filter(n=>!S.meta.people.includes(n));
- const gast=S.meta.guestOn&&(S.meta.guest||'').trim()?'Gastperson: '+S.meta.guest.trim():'';
+ const gast=S.meta.guestOn&&(S.meta.guest||'').trim()?'Gast: '+S.meta.guest.trim():'';
  b+=para('Moderator:in: '+(S.meta.mModerator||''))+para('Zeitwächter:in: '+(S.meta.mTimekeeper||''))+para('Ort: '+(S.meta.mPlace||''))+para('Anwesende: '+[S.meta.people.join(', '),gast].filter(Boolean).join(' | '))+para('Abwesende: '+ab.join(', '))+para('Protokollführung: '+(S.meta.mWriter||''));
  SEC.forEach((s,n)=>{b+=para(`${n+1}. ${s.t}`,'Heading1');
   if(s.info){const it=infoItems();
