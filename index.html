@@ -68,13 +68,14 @@ else{document.getElementById('gateErr').textContent='Falsches Passwort.';documen
 </script>
 <header><h1>Schulleitungssitzung – Protokoll</h1>
 <div class="meta">
-<label>Moderator<br><select id="mModerator"></select></label>
+<label>Moderator:in<br><select id="mModerator"></select></label>
+<label>Zeitwächter:in<br><select id="mTimekeeper"></select></label>
 <label>Datum<br><input type="date" id="mDate"></label>
 <label>Beginn<br><span class="t"><input type="time" id="mTime"><button type="button" onclick="stamp('mTime')" title="Aktuelle Uhrzeit als Beginn">▶ Jetzt</button></span></label>
 <label>Ende<br><span class="t"><input type="time" id="mEnd"><button type="button" onclick="stamp('mEnd')" title="Aktuelle Uhrzeit als Ende">■ Jetzt</button></span></label>
 <label>Ort<br><input id="mPlace"></label>
-<label>Protokoll<br><select id="mWriter"></select></label></div>
-<div class="people">Anwesend:<div class="chips" id="people"></div></div></header>
+<label>Protokollführung<br><select id="mWriter"></select></label></div>
+<div class="people">Anwesende:<div class="chips" id="people"></div></div></header>
 <nav id="nav"></nav>
 <main><div id="view"></div>
 <div class="foot"><button class="b sec" id="prev">← Zurück</button><button class="b" id="next">Weiter →</button></div></main>
@@ -136,14 +137,14 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 if(!S.meta.mDate)S.meta.mDate=iso(new Date());
 if(S.meta.mTime===undefined)S.meta.mTime='12:00';
-$('mModerator').innerHTML=$('mWriter').innerHTML='<option value="">– wählen –</option>'+INIT.map(n=>`<option>${n}</option>`).join('');
-['mModerator','mDate','mTime','mEnd','mPlace','mWriter'].forEach(i=>{
+$('mModerator').innerHTML=$('mTimekeeper').innerHTML=$('mWriter').innerHTML='<option value="">– wählen –</option>'+INIT.map(n=>`<option>${n}</option>`).join('');
+['mModerator','mTimekeeper','mDate','mTime','mEnd','mPlace','mWriter'].forEach(i=>{
  $(i).value=S.meta[i]||'';$(i).oninput=e=>{S.meta[i]=e.target.value;save()}});
 function renderPeople(){
  $('people').innerHTML=INIT.map(n=>`<label class="chip"><input type="checkbox" value="${n}" ${S.meta.people.includes(n)?'checked':''} onchange="togglePerson('${n}',this.checked)">${n}</label>`).join('')+
  `<button type="button" onclick="allPeople(true)">Alle</button><button type="button" onclick="allPeople(false)">Keine</button>`+
- `<label class="chip"><input type="checkbox" ${S.meta.guestOn?'checked':''} onchange="toggleGuest(this.checked)">Gast:</label>`+
- `<input type="text" id="guest" placeholder="Name(n) des Gastes" value="${esc(S.meta.guest||'')}" style="display:${S.meta.guestOn?'inline-block':'none'}" oninput="S.meta.guest=this.value;save()">`}
+ `<label class="chip"><input type="checkbox" ${S.meta.guestOn?'checked':''} onchange="toggleGuest(this.checked)">Gastperson:</label>`+
+ `<input type="text" id="guest" placeholder="Name(n) der Gastperson" value="${esc(S.meta.guest||'')}" style="display:${S.meta.guestOn?'inline-block':'none'}" oninput="S.meta.guest=this.value;save()">`}
 function togglePerson(n,on){const p=new Set(S.meta.people);on?p.add(n):p.delete(n);S.meta.people=INIT.filter(x=>p.has(x));save()}
 function allPeople(on){S.meta.people=on?[...INIT]:[];save();renderPeople()}
 function toggleGuest(on){S.meta.guestOn=on;save();$('guest').style.display=on?'inline-block':'none';if(on)$('guest').focus()}
@@ -174,9 +175,9 @@ function render(){
  const s=SEC[S.step];if(!S.visited.includes(S.step)){S.visited.push(S.step);save()}
  let h=`<h2>${S.step+1}. ${s.t}</h2><p class="hint">${s.h}</p>`;
  if(s.id==='next')h+=`<div class="card"><div class="row">
- <label>Nächstes Protokoll<br><select onchange="S.meta.nextWriter=this.value;save()"><option value="">– wählen –</option>${INIT.map(n=>`<option${S.meta.nextWriter===n?' selected':''}>${n}</option>`).join('')}</select></label>
- <label>Nächster Moderator<br><select onchange="S.meta.nextModerator=this.value;save()"><option value="">– wählen –</option>${INIT.map(n=>`<option${S.meta.nextModerator===n?' selected':''}>${n}</option>`).join('')}</select></label>
- <label>Nächster Zeitwächter<br><select onchange="S.meta.nextTimekeeper=this.value;save()"><option value="">– wählen –</option>${INIT.map(n=>`<option${S.meta.nextTimekeeper===n?' selected':''}>${n}</option>`).join('')}</select></label>
+ <label>Nächste Protokollführung<br><select onchange="S.meta.nextWriter=this.value;save()"><option value="">– wählen –</option>${INIT.map(n=>`<option${S.meta.nextWriter===n?' selected':''}>${n}</option>`).join('')}</select></label>
+ <label>Nächste:r Moderator:in<br><select onchange="S.meta.nextModerator=this.value;save()"><option value="">– wählen –</option>${INIT.map(n=>`<option${S.meta.nextModerator===n?' selected':''}>${n}</option>`).join('')}</select></label>
+ <label>Nächste:r Zeitwächter:in<br><select onchange="S.meta.nextTimekeeper=this.value;save()"><option value="">– wählen –</option>${INIT.map(n=>`<option${S.meta.nextTimekeeper===n?' selected':''}>${n}</option>`).join('')}</select></label>
  </div></div>`;
  if(s.cal){const u=upcoming();
   const{from,to}=calendarRange();
@@ -189,7 +190,7 @@ function render(){
   <textarea placeholder="Text für das Kollegium" oninput="updInfo('${x.sec.id}',${x.i},'infoText',this.value)">${esc(iText(x.t))}</textarea>
   <div class="row" style="margin-top:6px">${x.t.infoEdited?`<button class="b sec" onclick="resetInfo('${x.sec.id}',${x.i})">↺ Originaltext übernehmen</button>`:''}<button class="x" title="Aus Information entfernen" onclick="upd('${x.sec.id}',${x.i},'info',false);render()">✕ entfernen</button></div></div>`).join(''):'<div class="card"><p>Noch keine Themen markiert. Setze bei einem Thema den Haken „Information an das Kollegium“.</p></div>';}
  else{S.data[s.id].forEach((t,i)=>{h+=`<div class="card"><div class="row"><input type="text" placeholder="Thema" value="${esc(t.title)}" oninput="upd('${s.id}',${i},'title',this.value)">
- <select title="Initiator" onchange="upd('${s.id}',${i},'init',this.value)"><option value="">Initiator …</option>${INIT.map(n=>`<option${t.init==n?' selected':''}>${n}</option>`).join('')}</select>
+ <select title="Initiator:in" onchange="upd('${s.id}',${i},'init',this.value)"><option value="">Initiator:in …</option>${INIT.map(n=>`<option${t.init==n?' selected':''}>${n}</option>`).join('')}</select>
  <button class="x" onclick="del('${s.id}',${i})">🗑</button></div>
  <textarea placeholder="${s.plain?'Stichpunkte, Vorbereitung, Verantwortliche …':'Inhalte, Beschlüsse, Verantwortliche, Fristen …'}" oninput="upd('${s.id}',${i},'text',this.value)">${esc(t.text)}</textarea>
  ${s.plain?'':`<label class="chk"><input type="checkbox" ${t.info?'checked':''} onchange="upd('${s.id}',${i},'info',this.checked)">Information an das Kollegium</label>`}</div>`});
@@ -226,15 +227,15 @@ function exportDocx(){
  b+=para('Datum: '+(S.meta.mDate?fmt(S.meta.mDate):''));
  b+=para('Zeit: '+zeit+(zeit?' Uhr':''));
  const ab=INIT.filter(n=>!S.meta.people.includes(n));
- const gast=S.meta.guestOn&&(S.meta.guest||'').trim()?'Gast: '+S.meta.guest.trim():'';
- b+=para('Moderator: '+(S.meta.mModerator||''))+para('Ort: '+(S.meta.mPlace||''))+para('Anwesend: '+[S.meta.people.join(', '),gast].filter(Boolean).join(' | '))+para('Abwesend: '+ab.join(', '))+para('Protokoll: '+(S.meta.mWriter||''));
+ const gast=S.meta.guestOn&&(S.meta.guest||'').trim()?'Gastperson: '+S.meta.guest.trim():'';
+ b+=para('Moderator:in: '+(S.meta.mModerator||''))+para('Zeitwächter:in: '+(S.meta.mTimekeeper||''))+para('Ort: '+(S.meta.mPlace||''))+para('Anwesende: '+[S.meta.people.join(', '),gast].filter(Boolean).join(' | '))+para('Abwesende: '+ab.join(', '))+para('Protokollführung: '+(S.meta.mWriter||''));
  SEC.forEach((s,n)=>{b+=para(`${n+1}. ${s.t}`,'Heading1');
   if(s.info){const it=infoItems();
    if(it.length)it.forEach(x=>{b+=para(iTitle(x.t)||'(ohne Titel)','Heading2');(iText(x.t)||'').split('\n').forEach(l=>b+=para(l))});else b+=para('–');return}
   if(s.cal){b+=para('Termine der nächsten zwei Wochen','Heading2');const u=upcoming();
    if(u.length)u.forEach(e=>b+=para('• '+fmt(e.date)+(e.time?', '+e.time+' Uhr':'')+' – '+e.title));else b+=para('Keine Termine im Zeitraum.')}
-   if(s.id==='next')b+=para('Nächstes Protokoll: '+(S.meta.nextWriter||''))+para('Nächster Moderator: '+(S.meta.nextModerator||''))+para('Nächster Zeitwächter: '+(S.meta.nextTimekeeper||''));
-  S.data[s.id].forEach(t=>{b+=para((t.title||'(ohne Titel)')+(t.init?' (Initiator: '+t.init+')':''),'Heading2');(t.text||'').split('\n').forEach(l=>b+=para(l))});
+   if(s.id==='next')b+=para('Nächste Protokollführung: '+(S.meta.nextWriter||''))+para('Nächste:r Moderator:in: '+(S.meta.nextModerator||''))+para('Nächste:r Zeitwächter:in: '+(S.meta.nextTimekeeper||''));
+  S.data[s.id].forEach(t=>{b+=para((t.title||'(ohne Titel)')+(t.init?' (Initiator:in: '+t.init+')':''),'Heading2');(t.text||'').split('\n').forEach(l=>b+=para(l))});
   if(!S.data[s.id].length&&!s.cal)b+=para('–')});
  const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
  const st=(id,name,sz,col)=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:spacing w:before="240" w:after="80"/></w:pPr><w:rPr><w:b/><w:color w:val="${col}"/><w:sz w:val="${sz}"/></w:rPr></w:style>`;
